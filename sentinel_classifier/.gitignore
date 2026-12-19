@@ -1,0 +1,13 @@
+# Environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Raw unsanitized histories & local archives (never commit to Git)
+console/
+data/old laptop/
+
+# Runtime logs & smoke artifacts
+reports/ml_predictions.jsonl
+models/smoke/

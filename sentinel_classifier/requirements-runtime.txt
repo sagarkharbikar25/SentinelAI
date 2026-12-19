@@ -1,0 +1,7 @@
+# Lightweight runtime-only dependencies for Sentinel Classifier inference.
+# No Ollama, no PyTorch, no CUDA, no GPU required.
+scikit-learn==1.9.1
+joblib>=1.6.0
+numpy>=2.0
+scipy>=1.14
+pandas>=2.2

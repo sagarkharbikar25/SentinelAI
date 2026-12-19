@@ -31,6 +31,7 @@ from sentinel.core.decision_engine import DecisionEngine, DecisionOutcome
 from sentinel.core.hash_chain import HashChainManager
 from sentinel.core.llm_explainer import LLMExplainer
 from sentinel.core.manifest_checker import ManifestChecker
+from sentinel.core.ml_classifier import SentinelMLClassifier
 from sentinel.core.policy_engine import PolicyEngine, create_default_policies
 from sentinel.core.risk_scorer import RiskScorer
 from sentinel.db.database import get_db
@@ -47,7 +48,8 @@ policy_engine.load_policies(POLICIES_DIR)
 
 manifest_checker = ManifestChecker()
 risk_scorer = RiskScorer()
-decision_engine = DecisionEngine(manifest_checker, risk_scorer, policy_engine)
+ml_classifier = SentinelMLClassifier()
+decision_engine = DecisionEngine(manifest_checker, risk_scorer, policy_engine, ml_classifier=ml_classifier)
 llm_explainer = LLMExplainer()
 
 # In-memory synchronization latch for interactive user prompts
@@ -178,13 +180,14 @@ async def intercept_action(req: InterceptRequest, db: DBSession = Depends(get_db
         if sess and sess.granted_paths:
             granted_paths = sess.granted_paths
 
-    # 1. Run deterministic decision engine
+    # 1. Run deterministic decision engine (ML classifier runs in shadow mode)
     decision = decision_engine.decide(
         agent_type=req.agent_type,
         action_type=req.action_type,
         target_path=req.target_path,
         operation=req.operation or "DELETE",
         granted_paths=granted_paths,
+        command=req.command,
     )
 
     action_id = str(uuid4())
@@ -331,6 +334,12 @@ async def intercept_action(req: InterceptRequest, db: DBSession = Depends(get_db
 async def verify_log_endpoint(db: DBSession = Depends(get_db)):
     """Verifies cryptographic hash chain integrity of the audit flight recorder."""
     return verify_audit_chain(db)
+
+
+@router.get("/classifier/status")
+async def classifier_status():
+    """Returns health and shadow-mode status for the standalone Python classifier."""
+    return ml_classifier.status()
 
 
 @router.get("/prompts/pending")

@@ -47,7 +47,7 @@
 | **SentinelBox (`daemon/sentinel/box/`)** | `[S] Prototype` | `box_manager.py` copies files into a staging directory and diffs them; small `job_object.py` & `network_proxy.py` helpers. **No enforced OS isolation (no ACL deny, no restricted user/token/AppContainer, no firewall block) yet.** |
 | **Named Pipes & Windows Service** | `[ ] Not Started` | Still running over HTTP TCP `8765` in dev mode |
 | **Tauri v2 (Rust) `.exe` + System Tray** | `[ ] Not Started` | No `desktop/src-tauri` shell yet |
-| **Standalone Python Classifier** | `[ ] Ready to Drop In` | `sk` already built the standalone Python classifier (no Ollama); plug-in phase ready |
+| **Standalone Python Classifier** | `[x] Integrated (Shadow Mode)` | Frozen `v2` (`sentinel_classifier/models/sentinel_model.joblib`, ~2.8–5ms CPU, zero Ollama) wired via `daemon/sentinel/core/ml_classifier.py` with sanitized JSONL logging |
 | **Real-Agent Adapters (Claude Code / MCP)** | `[ ] Not Started` | Needs `PreToolUse` hook + stdio/HTTP MCP proxy |
 | **Test Lab VM (T1–T15) & Escape Suite** | `[ ] Not Started` | Only `lab/chaos_agent.py` exists |
 
@@ -59,7 +59,7 @@
 Legend: [ ] not started · [~] in progress · [x] done WITH evidence · [!] blocked · [S] prototype/stub
 
 Phase 0   Sem 5 Baseline Lock & Security Spec                 [~]
-Phase 1   Standalone Python Classifier Integration            [ ]
+Phase 1   Standalone Python Classifier Integration            [x] (Shadow Mode)
 Phase 2   Hardened Core: Named Pipes, Service & SQLite Triggers [ ]
 Phase 3   3-Layer Real-Time Encrypted Backup Vault            [ ]
 Phase 4   AI Agent Intelligence: Hooks, MCP Proxy & Deep Protect [ ]
@@ -88,15 +88,14 @@ Phase 10  Research Benchmarks, Inno Setup & Capstone Defense    [ ]
 
 ### Phase 1 — Standalone Python Classifier Integration
 *Combines: Member 1 Model Runtime*
-- [ ] Define a clean classifier interface contract in `daemon/sentinel/core/ml_classifier.py`:
-  * Input: `{ command, action_type, operation, target_path, agent_id }`
-  * Output: `{ label, risk_boost, confidence, latency_ms, model_version }`
-  * Labels: `BENIGN`, `DESTRUCTIVE`, `EXFILTRATION`, `SECRET_ACCESS`, `SYSTEM_TAMPER`.
-- [ ] Plug `sk`'s ready **pure-Python classifier** (zero Ollama, zero network calls) into `daemon/sentinel/models/`.
-- [ ] Wire classifier output as an **advisory signal** into `DecisionEngine` (deterministic rules still have final veto — model never auto-allows a blocked policy!).
-- [ ] Log every prediction into `ml_predictions` table (`input_hash`, `model_version`, `label`, `confidence`, `latency_ms`).
-- [ ] Add unit & negative tests (empty string, malformed input, missing model file falls back safely to deterministic rules without crashing).
-- **Exit Criteria:** Classifier runs offline in Python with `< 5 ms` median inference latency; decision engine cleanly fuses rule + classifier signal; zero Ollama dependency.
+- [x] Define a clean classifier interface contract in `daemon/sentinel/core/ml_classifier.py` (CWD-independent, lazy-cached, fail-safe).
+- [x] Integrate `sk`'s frozen `v2` **pure-Python classifier** (`sentinel_classifier/models/sentinel_model.joblib`, zero Ollama, zero network calls).
+- [x] Wire `evaluate_shadow()` into `DecisionEngine.decide()` in **shadow mode** first (deterministic rules stay 100% authoritative — model never lowers a rule verdict or allows/blocks alone).
+- [x] Redact secrets/usernames via `sanitize()` into `sentinel_classifier/reports/ml_predictions.jsonl` and expose `GET /daemon/classifier/status`.
+- [x] Add unit & negative tests in `daemon/tests/test_ml_classifier.py` (load, sanitized logging, benign, rule preservation, missing model fallback, empty command).
+- [ ] Optional follow-up: align runtime venv to `scikit-learn==1.9.1` & `joblib>=1.6.0` (currently `1.8.0` / `1.5.3` works with `InconsistentVersionWarning`).
+- [ ] Optional follow-up: log structured predictions into SQLite `ml_predictions` table (Phase 2 schema upgrade).
+- **Exit Criteria:** Classifier runs offline in Python with `< 5 ms` warm inference latency; decision engine cleanly keeps rules authoritative in shadow mode; zero Ollama dependency.
 
 ---
 

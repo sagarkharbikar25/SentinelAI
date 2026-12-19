@@ -36,10 +36,12 @@ class DecisionEngine:
         manifest_checker: Optional[ManifestChecker] = None,
         risk_scorer: Optional[RiskScorer] = None,
         policy_engine: Optional[PolicyEngine] = None,
+        ml_classifier: Optional[object] = None,
     ):
         self.manifest_checker = manifest_checker or ManifestChecker()
         self.risk_scorer = risk_scorer or RiskScorer()
         self.policy_engine = policy_engine or PolicyEngine()
+        self.ml_classifier = ml_classifier
 
     def decide(
         self,
@@ -49,7 +51,22 @@ class DecisionEngine:
         operation: str,
         granted_paths: Optional[List[str]] = None,
         is_git_tracked: Optional[bool] = None,
+        command: Optional[str] = None,
     ) -> Decision:
+        # Step 0 (Shadow Mode): Log advisory ML prediction without altering rule outcomes.
+        if self.ml_classifier is not None:
+            try:
+                self.ml_classifier.evaluate_shadow(
+                    agent_type=agent_type,
+                    action_type=action_type,
+                    target_path=target_path,
+                    operation=operation,
+                    command=command,
+                    granted_paths=granted_paths,
+                )
+            except Exception:
+                pass
+
         # Step 1: Manifest Check
         manifest_res = self.manifest_checker.check(
             target_path, operation, granted_paths=granted_paths
