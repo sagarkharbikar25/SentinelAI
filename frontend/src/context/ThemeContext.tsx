@@ -11,7 +11,7 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'light',
+  theme: 'dark',
   setTheme: () => {},
   toggleTheme: () => {},
 });
@@ -19,19 +19,19 @@ const ThemeContext = createContext<ThemeContextType>({
 export const useTheme = () => useContext(ThemeContext);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Read URL param or persisted theme or default to daylight
-    let initialTheme: Theme = 'light';
+    // Default to Charcoal & Rust Vermilion dark hardware theme
+    let initialTheme: Theme = 'dark';
     try {
       const urlTheme = new URLSearchParams(window.location.search).get('theme') as Theme | null;
       if (urlTheme === 'dark' || urlTheme === 'light') {
         initialTheme = urlTheme;
       } else {
         const saved = localStorage.getItem('sentinel_theme') as Theme | null;
-        if (saved === 'dark') initialTheme = 'dark';
+        if (saved === 'light' || saved === 'dark') initialTheme = saved;
       }
     } catch {}
     setThemeState(initialTheme);

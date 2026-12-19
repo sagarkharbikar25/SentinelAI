@@ -352,30 +352,26 @@ export default function DashboardPage() {
       <div className="space-y-6 max-w-7xl mx-auto">
         <OfflineBanner />
 
-        {/* 1. Header Overview (No eyebrow lines) */}
+        {/* 1. Header Overview */}
         <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span
-                className={`size-2 rounded-pill ${
-                  isOnline ? 'bg-safe animate-pulse' : 'bg-critical'
+                className={`size-1.5 rounded-full ${
+                  isOnline ? 'bg-brand' : 'bg-critical'
                 }`}
               />
-              <span
-                className={`text-xs font-mono font-medium ${
-                  isOnline ? 'text-safe-ink' : 'text-critical-ink'
-                }`}
-              >
+              <span className="text-xs font-mono text-ink-3 tabular-nums">
                 {isOnline
-                  ? `Workstation active • Port 8765 (${latencyMs !== null ? `${latencyMs}ms` : 'online'})`
-                  : 'Daemon offline • Local protection suspended'}
+                  ? `Daemon active · Port 8765 (${latencyMs !== null ? `${latencyMs}ms` : 'online'})`
+                  : 'Daemon offline · Protection suspended'}
               </span>
             </div>
-            <h1 className="text-3xl font-display font-bold text-ink-1 tracking-tight text-balance">
-              Runtime Security Overview
+            <h1 className="text-2xl font-semibold text-ink-1 tracking-tight text-balance">
+              Runtime overview
             </h1>
             <p className="text-xs text-ink-2 text-pretty max-w-2xl">
-              Autonomous runtime agent governance, deterministic risk prevention, and cryptographic SQLite flight recorder.
+              Autonomous agent governance, deterministic policy checks, and hash-chained local logging.
             </p>
           </div>
 
@@ -388,9 +384,9 @@ export default function DashboardPage() {
               }}
               disabled={isRefreshing}
               aria-label="Refresh telemetry from daemon"
-              className="px-4 py-2 rounded-pill bg-surface hover:bg-well border border-line text-xs font-medium text-ink-1 transition-colors shadow-xs flex items-center gap-2 disabled:opacity-50"
+              className="h-8 px-3 rounded-lg bg-surface hover:bg-well border border-line text-xs font-medium text-ink-1 transition-colors flex items-center gap-2 disabled:opacity-50"
             >
-              <ActivitySvg className={`size-3.5 text-brand ${isRefreshing ? 'animate-spin' : ''}`} />
+              <ActivitySvg className={`size-3.5 text-ink-2 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
 
@@ -400,7 +396,7 @@ export default function DashboardPage() {
                 onClick={() => setShowDemoMenu(!showDemoMenu)}
                 disabled={!isOnline}
                 title={!isOnline ? 'Daemon offline. Start local service on port 8765 to simulate threats.' : undefined}
-                className="px-4 py-2 rounded-pill bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors shadow-xs flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-8 px-3.5 rounded-lg bg-cta-bg hover:opacity-90 text-cta-ink text-xs font-medium transition-opacity flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ShieldAlertSvg className="size-3.5" />
                 <span>Simulate threat</span>
@@ -667,30 +663,25 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Decision Verdict Card (EXACTLY ONCE on Home: --gradient-sky Header) */}
+          {/* Decision Verdict Card */}
           <div
-            className="flex flex-col h-full rounded-card bg-surface shadow-card overflow-hidden justify-between"
+            className="flex flex-col h-full rounded-card bg-surface border border-line overflow-hidden justify-between"
             aria-live="polite"
           >
-            {/* Verdict Panel Header with --gradient-sky */}
-            <div className="bg-gradient-sky p-5 rounded-t-card flex items-center justify-between">
+            {/* Verdict Panel Header */}
+            <div className="bg-well border-b border-line p-5 flex items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono uppercase font-bold text-[#071E33] tracking-wider">
-                    Evaluation Verdict
-                  </span>
-                  <span className="px-2 py-0.5 rounded-pill bg-lime text-ink-1 text-[9px] font-bold font-mono">
-                    VERDICT
-                  </span>
-                </div>
-                <h4 className="text-xl font-display font-bold text-[#071E33] tracking-tight mt-0.5">
+                <span className="text-[11px] font-mono text-ink-3 block">
+                  Evaluation verdict
+                </span>
+                <h4 className="text-lg font-semibold text-ink-1 tracking-tight mt-0.5">
                   {threatResult.classification}
                 </h4>
               </div>
-              <div className="text-right px-3.5 py-1.5 rounded-pill bg-surface/90 shadow-card border border-line">
-                <span className="text-[10px] font-mono text-ink-3 block">Risk Score</span>
+              <div className="text-right px-3 py-1.5 rounded-lg bg-surface border border-line shrink-0">
+                <span className="text-[10px] font-mono text-ink-3 block">Risk score</span>
                 <p
-                  className={`text-2xl font-display font-bold tabular-nums ${
+                  className={`text-xl font-semibold font-mono tabular-nums ${
                     threatResult.score >= 80
                       ? 'text-critical-ink'
                       : threatResult.score >= 40

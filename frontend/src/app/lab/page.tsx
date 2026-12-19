@@ -166,30 +166,34 @@ export default function LabPage() {
         </div>
       </div>
 
-      {/* EXACTLY ONCE on Test Lab: Chaos Ribbon Backdrop with --gradient-sky */}
-      <div className="p-5 rounded-card bg-gradient-sky shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[#071E33]">
+      {/* Test Matrix Status Bar */}
+      <div className="p-4 rounded-card bg-surface border border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-pill bg-surface/90 text-brand-ink shadow-xs">
-            <ShieldCheck className="size-5" />
+          <div className="size-9 rounded-lg bg-well border border-line flex items-center justify-center text-brand shrink-0">
+            <ShieldCheck className="size-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono uppercase font-bold text-[#071E33]/80 tracking-wider">
-                Chaos Test Matrix Suite
+              <span className="text-[11px] font-mono text-ink-3">
+                Chaos test matrix
               </span>
-              <span className="px-2 py-0.5 rounded-pill bg-lime text-ink-1 text-[9px] font-bold font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-well border border-line text-ink-2 text-[10px] font-mono tabular-nums">
                 T1–T{testMatrix.length}
               </span>
             </div>
-            <p className="font-display font-bold text-lg text-[#071E33] leading-snug">
-              Deterministic Invariant Verification &amp; Rollback Suite
+            <p className="font-medium text-sm text-ink-1 leading-snug">
+              Deterministic invariant verification &amp; rollback suite
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-pill bg-surface/90 font-mono font-bold text-xs shadow-xs border border-line text-safe-ink">
-            {isOnline ? `${executedCount}/${testMatrix.length} Verified Passed` : 'Daemon Offline (Idle)'}
+          <span
+            className={`px-2.5 py-1 rounded font-mono font-medium text-[11px] tabular-nums ${
+              isOnline ? 'bg-safe-soft text-safe-ink' : 'bg-well text-ink-3 border border-line'
+            }`}
+          >
+            {isOnline ? `${executedCount}/${testMatrix.length} verified` : 'Daemon offline'}
           </span>
         </div>
       </div>

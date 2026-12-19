@@ -162,38 +162,34 @@ export default function AuditLogsPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <OfflineBanner />
 
-      {/* Header with single-row action toolbar */}
+          {/* Header with single-row action toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-line pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span
-              className={`size-2 rounded-pill ${
-                isOnline ? 'bg-safe animate-pulse' : 'bg-critical'
+              className={`size-1.5 rounded-full ${
+                isOnline ? 'bg-brand' : 'bg-ink-3'
               }`}
             />
-            <span
-              className={`text-xs font-mono font-medium ${
-                isOnline ? 'text-safe-ink' : 'text-critical-ink'
-              }`}
-            >
-              Append-only flight recorder &bull; Cryptographic SHA-256 chain
+            <span className="text-xs font-mono text-ink-3">
+              Append-only ledger · SHA-256 chain
             </span>
           </div>
-          <h1 className="text-3xl font-display font-bold text-ink-1 tracking-tight text-balance">
-            Audit Log Flight Recorder
+          <h1 className="text-2xl font-semibold text-ink-1 tracking-tight text-balance">
+            Log &amp; audit
           </h1>
           <p className="text-xs text-ink-2 text-pretty max-w-2xl">
-            Tamper-evident audit ledger capturing every intercepted operation, permission evaluation, and policy verdict.
+            Tamper-evident record of every intercepted action, policy check, and verdict.
           </p>
         </div>
 
-        {/* Single-row action toolbar with Collapsed Export Dropdown (Pill radius) */}
+        {/* Single-row action toolbar */}
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
           <button
             onClick={handleVerifyLog}
             disabled={verifying || !isOnline}
             title={!isOnline ? 'Daemon offline. Start local service on port 8765 to verify log.' : undefined}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-pill bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-cta-bg hover:opacity-90 text-cta-ink text-xs font-medium transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ShieldCheck className={`size-3.5 ${verifying ? 'animate-spin' : ''}`} />
             <span>Verify log</span>
@@ -254,39 +250,47 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
-      {/* EXACTLY ONCE on Audit: Hash-chain ribbon backdrop with --gradient-sky */}
-      <div className="p-5 rounded-card bg-gradient-sky shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[#071E33]">
+      {/* Quiet Hash-Chain Status Bar (no hue gradient) */}
+      <div className="p-4 rounded-card bg-surface border border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-pill bg-surface/90 text-brand-ink shadow-xs">
-            <ShieldCheck className="size-5" />
+          <div className="size-9 rounded-lg bg-well border border-line flex items-center justify-center text-brand shrink-0">
+            <ShieldCheck className="size-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono uppercase font-bold text-[#071E33]/80 tracking-wider">
-                Cryptographic Merkle Ledger
+              <span className="text-[11px] font-mono text-ink-3">
+                Merkle hash chain
               </span>
-              <span className="px-2 py-0.5 rounded-pill bg-lime text-ink-1 text-[9px] font-bold font-mono">
+              <span className="px-1.5 py-0.5 rounded bg-well border border-line text-ink-2 text-[10px] font-mono">
                 SHA-256
               </span>
             </div>
-            <p className="font-display font-bold text-lg text-[#071E33] leading-snug">
+            <p className="font-medium text-sm text-ink-1 leading-snug">
               {verifyResult
                 ? verifyResult.valid
-                  ? `Integrity Verified: ${verifyResult.count} entries mathematically confirmed`
-                  : 'Tamper Detected: Chain Corruption Found'
-                : `Active Ledger: ${logs.length} sequential operations linked by hash`}
+                  ? `Integrity verified: ${verifyResult.count} entries confirmed`
+                  : 'Tamper detected: chain mismatch'
+                : `Active ledger: ${logs.length} sequential operations`}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {verifyResult?.head_hash && (
-            <span className="text-[11px] font-mono px-3 py-1.5 rounded-pill bg-surface/90 text-ink-1 border border-line shadow-xs">
-              Head: {verifyResult.head_hash.slice(0, 16)}...
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded bg-well text-ink-2 border border-line tabular-nums">
+              Head {verifyResult.head_hash.slice(0, 12)}
             </span>
           )}
-          <span className="px-3.5 py-1.5 rounded-pill bg-surface/90 text-safe-ink font-mono font-bold text-xs shadow-xs border border-line">
-            {verifyResult?.valid ? 'CHAIN VERIFIED' : isOnline ? 'DAEMON READY' : 'OFFLINE'}
+          <span
+            className={`px-2.5 py-1 rounded font-mono font-medium text-[11px] ${
+              verifyResult?.valid
+                ? 'bg-safe-soft text-safe-ink'
+                : isOnline
+                ? 'bg-well text-ink-2 border border-line'
+                : 'bg-critical-soft text-critical-ink'
+            }`}
+          >
+            {verifyResult?.valid ? 'Verified' : isOnline ? 'Ready' : 'Offline'}
           </span>
         </div>
       </div>

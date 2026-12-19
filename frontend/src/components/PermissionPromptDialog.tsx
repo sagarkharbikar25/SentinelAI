@@ -1,10 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  ShieldAlertSvg,
-  ShieldCheckSvg,
-} from '@/components/icons/SvgIcons';
+import { ShieldAlertSvg, ShieldCheckSvg } from '@/components/icons/SvgIcons';
 import { respondToPrompt } from '@/lib/daemon';
 
 export interface PromptAction {
@@ -46,7 +43,7 @@ export default function PermissionPromptDialog({
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleDecision('BLOCK'); // Auto-block on 30s timeout as per spec
+          handleDecision('BLOCK');
           return 0;
         }
         return prev - 1;
@@ -56,7 +53,7 @@ export default function PermissionPromptDialog({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter') {
         e.preventDefault();
-        handleDecision('BLOCK'); // Default fail-closed on Enter / Esc
+        handleDecision('BLOCK');
       } else if (e.key.toLowerCase() === 'a' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         handleDecision('ALLOW');
@@ -73,149 +70,114 @@ export default function PermissionPromptDialog({
   if (!prompt) return null;
 
   const handleDecision = async (choice: 'ALLOW' | 'BLOCK') => {
+    if (submitting) return;
     setSubmitting(true);
     try {
       await respondToPrompt(prompt.id, choice);
       if (onDecisionApplied) onDecisionApplied(choice);
       onClose();
-    } catch (err) {
-      console.error('Failed to submit prompt choice:', err);
+    } catch {
       onClose();
     } finally {
       setSubmitting(false);
     }
   };
 
-  const getRiskColor = (cat: string) => {
-    switch (cat) {
-      case 'CRITICAL':
-        return 'text-accent-rose border-accent-rose/40 bg-accent-rose/15';
-      case 'HIGH':
-        return 'text-accent-amber border-accent-amber/40 bg-accent-amber/15';
-      case 'MEDIUM':
-        return 'text-yellow-400 border-yellow-400/40 bg-yellow-400/15';
-      default:
-        return 'text-accent-emerald border-accent-emerald/40 bg-accent-emerald/15';
-    }
-  };
+  const riskBadgeClass =
+    prompt.riskCategory === 'CRITICAL' || prompt.riskCategory === 'HIGH'
+      ? 'bg-critical-soft text-critical-ink'
+      : prompt.riskCategory === 'MEDIUM'
+      ? 'bg-caution-soft text-caution-ink'
+      : 'bg-safe-soft text-safe-ink';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 font-mono select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 select-none">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="prompt-title"
-        className="relative w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md rounded-card bg-surface border border-line overflow-hidden"
       >
-        {/* Header Bar */}
-        <div className="bg-surface px-6 py-4 border-b border-border flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="p-2 rounded-xl bg-accent-rose/15 text-accent-rose border border-accent-rose/30">
-              <ShieldAlertSvg className="size-5" />
-            </span>
-            <div>
-              <h3 id="prompt-title" className="text-sm font-heading font-bold text-text-primary tracking-tight text-balance">
-                Human confirmation required
-              </h3>
-              <p className="text-[11px] text-text-muted">
-                SentinelAI runtime security interceptor
-              </p>
-            </div>
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ShieldAlertSvg className="size-4 text-brand shrink-0" />
+            <h3 id="prompt-title" className="text-sm font-semibold text-ink-1 truncate">
+              Action requires confirmation
+            </h3>
           </div>
-
-          {/* 30s Countdown Timer & Close Button */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-card border border-border text-xs tabular-nums shadow-xs">
-              <span className="size-2 rounded-full bg-accent-amber animate-pulse" />
-              <span className={timeLeft <= 10 ? 'text-accent-rose font-bold' : 'text-text-primary font-medium'}>
-                {timeLeft}s auto-deny
-              </span>
-            </div>
-            <button
-              onClick={onClose}
-              aria-label="Close confirmation dialog"
-              className="size-7 rounded-lg bg-surface hover:bg-card-hover text-text-muted hover:text-text-primary border border-border flex items-center justify-center transition-colors text-xs"
-            >
-              ✕
-            </button>
-          </div>
+          <span
+            className={`text-[11px] font-mono tabular-nums px-2 py-0.5 rounded bg-well border border-line shrink-0 ${
+              timeLeft <= 10 ? 'text-critical-ink font-medium' : 'text-ink-2'
+            }`}
+          >
+            Auto-deny in {timeLeft}s
+          </span>
         </div>
 
-        {/* Content Body */}
-        <div className="p-6 space-y-4 text-xs">
-          {/* Action Details Grid */}
-          <div className="p-4 rounded-xl bg-surface border border-border space-y-2.5">
-            <div className="flex justify-between items-center">
-              <span className="text-text-muted">Requesting agent:</span>
-              <span className="text-accent font-bold">{prompt.agentId}</span>
+        {/* Body */}
+        <div className="p-5 space-y-4 text-xs">
+          <div className="space-y-2.5 font-mono">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-ink-3">Agent</span>
+              <span className="text-ink-1 font-medium truncate">{prompt.agentId}</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-text-muted">Action type:</span>
-              <span className="text-text-primary font-semibold px-2 py-0.5 rounded bg-card border border-border">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-ink-3">Operation</span>
+              <span className="px-2 py-0.5 rounded bg-critical-soft text-critical-ink text-[11px] font-medium">
                 {prompt.actionType}
               </span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-text-muted">Target resource:</span>
-              <span className="text-text-primary font-medium max-w-[280px] truncate" title={prompt.targetPath}>
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-ink-3">Target</span>
+              <span className="text-ink-1 truncate max-w-[260px]" title={prompt.targetPath}>
                 {prompt.targetPath}
               </span>
             </div>
-          </div>
-
-          {/* Risk Level & Context */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-card border border-border">
-            <div className="flex items-center gap-2">
-              <span className="text-text-muted">Risk severity:</span>
-              <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${getRiskColor(prompt.riskCategory)}`}>
-                {prompt.riskCategory} ({prompt.riskScore}/100)
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-ink-3">Risk score</span>
+              <span className={`px-2 py-0.5 rounded text-[11px] font-medium tabular-nums ${riskBadgeClass}`}>
+                {prompt.riskScore} / 100 ({prompt.riskCategory})
               </span>
             </div>
-            <span className="text-[10px] text-text-muted">Code: {prompt.reasonCode}</span>
           </div>
 
-          {/* Explanation */}
-          <div className="p-3.5 rounded-xl bg-surface border border-border space-y-1">
-            <span className="text-[10px] uppercase font-bold text-text-muted">Explanation</span>
-            <p className="text-text-secondary text-pretty leading-relaxed">
-              {prompt.explanation}
-            </p>
+          <p className="text-xs text-ink-2 leading-relaxed pt-2 border-t border-line text-pretty">
+            {prompt.explanation}
+          </p>
+
+          {/* Countdown rail */}
+          <div className="h-[2px] w-full bg-well rounded-full overflow-hidden">
+            <div
+              className={`h-full origin-left transition-transform duration-1000 ease-linear ${
+                timeLeft <= 10 ? 'bg-critical' : 'bg-caution'
+              }`}
+              style={{ transform: `scaleX(${timeLeft / 30})` }}
+            />
           </div>
 
-          {/* Visual 30s Countdown Progress Bar */}
-          <div className="space-y-1.5 pt-1">
-            <div className="flex justify-between text-[10px] text-text-muted">
-              <span>Timeout countdown</span>
-              <span className="tabular-nums font-bold text-text-primary">{timeLeft}s remaining</span>
-            </div>
-            <div className="h-1.5 w-full bg-surface rounded-full overflow-hidden">
-              <div
-                className={`h-full transition-all duration-1000 ease-linear ${
-                  timeLeft <= 10 ? 'bg-accent-rose' : 'bg-accent-emerald'
-                }`}
-                style={{ width: `${(timeLeft / 30) * 100}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Decision Buttons with Fail-Closed Emphasis */}
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              onClick={() => handleDecision('BLOCK')}
-              disabled={submitting}
-              className="flex-1 py-3 rounded-xl bg-accent-rose hover:opacity-90 text-white font-bold transition-opacity text-xs flex items-center justify-center gap-2 shadow-xs"
-            >
-              <ShieldAlertSvg className="size-4" />
-              <span>Deny action (Esc / Enter)</span>
-            </button>
-
+          {/* Actions: Deny is primary fail-closed */}
+          <div className="flex items-center justify-between gap-3 pt-1">
             <button
               onClick={() => handleDecision('ALLOW')}
               disabled={submitting}
-              className="flex-1 py-3 rounded-xl bg-surface hover:bg-card-hover border border-border text-text-primary font-medium transition-colors text-xs flex items-center justify-center gap-2"
+              className="h-9 px-3.5 rounded-lg bg-well hover:bg-line text-ink-1 text-xs font-medium border border-line transition-colors flex items-center gap-2 disabled:opacity-50"
             >
-              <ShieldCheckSvg className="size-4 text-accent-emerald" />
-              <span>Allow (Ctrl + A)</span>
+              <ShieldCheckSvg className="size-3.5 text-safe-ink" />
+              <span>Allow once</span>
+              <span className="keycap">Ctrl+A</span>
+            </button>
+
+            <button
+              onClick={() => handleDecision('BLOCK')}
+              disabled={submitting}
+              autoFocus
+              className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-medium transition-colors flex items-center gap-2 disabled:opacity-50"
+            >
+              <span>Deny action</span>
+              <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded bg-black/25 text-white/90">
+                Esc
+              </span>
             </button>
           </div>
         </div>

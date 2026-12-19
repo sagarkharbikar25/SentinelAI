@@ -36,6 +36,10 @@ module.exports = {
           soft: 'var(--brand-soft)',
           ink: 'var(--brand-ink)',
         },
+        cta: {
+          bg: 'var(--cta-bg)',
+          ink: 'var(--cta-ink)',
+        },
         sky: 'var(--sky)',
 
         safe: {
@@ -86,9 +90,9 @@ module.exports = {
         'gradient-sky': 'var(--gradient-sky)',
       },
       fontFamily: {
-        sans: ['Geist', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['"Barlow Condensed"', 'Chivo', 'sans-serif'],
-        heading: ['"Barlow Condensed"', 'Chivo', 'sans-serif'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        heading: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
     },

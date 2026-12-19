@@ -19,11 +19,11 @@ const NavigationContext = createContext<NavigationContextType>({
 export const useNavigationLoader = () => useContext(NavigationContext);
 
 const routeDescriptions: Record<string, { title: string; subtitle: string }> = {
-  '/': { title: 'Runtime Security Overview', subtitle: 'Calibrating deterministic policy engine & real-time telemetry...' },
-  '/vault': { title: 'Backup Vault Explorer', subtitle: 'Mounting content-addressed storage & shadow file revisions...' },
-  '/audit-logs': { title: 'Log & Audit Flight Recorder', subtitle: 'Verifying SHA-256 cryptographic chain & SQLite ledger...' },
-  '/lab': { title: 'Test Lab & Chaos Matrix', subtitle: 'Preparing deterministic payload vectors & test isolation...' },
-  '/settings': { title: 'System Settings', subtitle: 'Loading governance configurations & workspace preferences...' },
+  '/': { title: 'Home', subtitle: 'Loading runtime overview' },
+  '/vault': { title: 'Backup vault', subtitle: 'Reading encrypted snapshots' },
+  '/audit-logs': { title: 'Log & audit', subtitle: 'Checking hash-chained ledger' },
+  '/lab': { title: 'Test lab', subtitle: 'Preparing verification matrix' },
+  '/settings': { title: 'Settings', subtitle: 'Loading local preferences' },
 };
 
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
@@ -34,8 +34,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const animIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const startNavigation = (href: string, explicitTitle?: string) => {
-    // Only trigger if navigating to a different page
+  const startNavigation = (href: string) => {
     if (href === pathname) return;
 
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -43,16 +42,15 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
 
     setTargetPath(href);
     setIsNavigating(true);
-    setProgress(15);
+    setProgress(18);
 
     const startTime = Date.now();
-    const duration = 2000; // Minimum 2000ms duration
+    const duration = 550; // Crisp, responsive transition (never sluggish)
 
     animIntervalRef.current = setInterval(() => {
       const elapsed = Date.now() - startTime;
-      const pct = Math.min(Math.round((elapsed / duration) * 100), 98);
-      setProgress(pct);
-    }, 50);
+      setProgress(Math.min(Math.round((elapsed / duration) * 100), 96));
+    }, 24);
 
     timerRef.current = setTimeout(() => {
       setProgress(100);
@@ -60,12 +58,11 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         setIsNavigating(false);
         setTargetPath(null);
         setProgress(0);
-      }, 250);
+      }, 120);
       if (animIntervalRef.current) clearInterval(animIntervalRef.current);
     }, duration);
   };
 
-  // Clean up timers on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -73,68 +70,52 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
     };
   }, []);
 
-  const routeInfo = targetPath ? routeDescriptions[targetPath] : routeDescriptions[pathname] || {
-    title: 'Workstation Loading',
-    subtitle: 'Synchronizing agent state...',
-  };
+  const routeInfo = (targetPath && routeDescriptions[targetPath]) ||
+    routeDescriptions[pathname] || {
+      title: 'Loading',
+      subtitle: 'Synchronizing state',
+    };
 
   return (
     <NavigationContext.Provider value={{ isNavigating, destination: targetPath, startNavigation }}>
       {children}
 
-      {/* Global Navigation Loading Screen - Guarantees minimum 2.0s display */}
       {isNavigating && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-canvas/95 backdrop-blur-md select-none animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-canvas/95 select-none transition-opacity duration-150"
         >
-          <div className="w-full max-w-md px-6 flex flex-col items-center text-center space-y-6">
-            {/* Logo with Ambient Breathing Glow */}
-            <div className="relative">
-              <div className="absolute -inset-3 rounded-full bg-brand/20 blur-xl animate-pulse" />
-              <div className="relative size-24 rounded-card bg-surface border border-line shadow-card flex items-center justify-center p-3.5 ring-1 ring-brand/20">
-                <Image
-                  src="/logo.png"
-                  alt="SentinelAI Logo"
-                  width={80}
-                  height={80}
-                  className="object-contain"
-                  priority
-                />
-              </div>
+          {/* Thin top rail progress bar */}
+          <div className="fixed top-0 left-0 right-0 h-[2px] bg-well">
+            <div
+              className="h-full bg-brand origin-left transition-transform duration-75 ease-out"
+              style={{ transform: `scaleX(${progress / 100})` }}
+            />
+          </div>
+
+          <div className="w-full max-w-xs px-6 flex flex-col items-center text-center space-y-4">
+            <div className="size-12 rounded-xl bg-surface border border-line flex items-center justify-center overflow-hidden">
+              <Image
+                src="/logo.png"
+                alt="SentinelAI"
+                width={48}
+                height={48}
+                className="size-full object-cover"
+                priority
+              />
             </div>
 
-            {/* Brand Title & Route Context */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-center gap-2">
-                <span className="font-display font-extrabold text-2xl tracking-tight text-ink-1">
-                  Sentinel<span className="text-brand">AI</span>
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-pill bg-brand-soft text-brand-ink font-semibold">
-                  v0.1
-                </span>
-              </div>
-              <h2 className="text-sm font-semibold text-ink-1 tracking-tight">
-                {routeInfo.title}
-              </h2>
-              <p className="text-xs text-ink-3 font-mono">
-                {routeInfo.subtitle}
-              </p>
+            <div className="space-y-1">
+              <h2 className="text-sm font-medium text-ink-1">{routeInfo.title}</h2>
+              <p className="text-[11px] font-mono text-ink-3">{routeInfo.subtitle}</p>
             </div>
 
-            {/* Progress Bar (2-second calibrated duration) */}
-            <div className="w-full max-w-xs space-y-2 pt-2">
-              <div className="h-2 w-full bg-well rounded-pill overflow-hidden border border-line">
-                <div
-                  className="h-full bg-gradient-to-r from-brand to-sky rounded-pill transition-all duration-75 ease-out"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] font-mono text-ink-3 tabular-nums">
-                <span>Synchronizing runtime telemetry</span>
-                <span className="font-bold text-ink-1">{progress}%</span>
-              </div>
+            <div className="w-40 h-[2px] bg-well rounded-full overflow-hidden">
+              <div
+                className="h-full bg-brand origin-left transition-transform duration-75 ease-out"
+                style={{ transform: `scaleX(${progress / 100})` }}
+              />
             </div>
           </div>
         </div>
