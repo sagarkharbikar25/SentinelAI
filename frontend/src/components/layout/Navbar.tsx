@@ -3,13 +3,18 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { ShieldAlertSvg } from '@/components/icons/SvgIcons';
+import { Volume2, VolumeX } from 'lucide-react';
 import { getAlerts, markAlertRead, DaemonAlert } from '@/lib/daemon';
 import { useDaemon } from '@/context/DaemonContext';
 import { formatLocalTime } from '@/lib/dateUtils';
+import { isSoundEnabled, setSoundEnabled, playNotificationTone } from '@/lib/sound';
 
 const routeConfig: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Home', subtitle: 'Security console' },
+  '/agents': { title: 'Agents', subtitle: 'Connected AI agents and hooks' },
+  '/coverage': { title: 'Coverage', subtitle: 'Protection map and limits' },
   '/vault': { title: 'Backup vault', subtitle: 'Encrypted recovery store' },
+  '/policies': { title: 'Policies', subtitle: 'Rules and risk thresholds' },
   '/audit-logs': { title: 'Log & audit', subtitle: 'Hash-chained flight recorder' },
   '/lab': { title: 'Test lab', subtitle: 'Isolated verification matrix' },
   '/settings': { title: 'Settings', subtitle: 'Preferences and policies' },
@@ -23,8 +28,20 @@ export default function Navbar() {
   const [alerts, setAlerts] = useState<DaemonAlert[]>([]);
   const [showAlertsDropdown, setShowAlertsDropdown] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const diagnosticsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setSoundOn(isSoundEnabled());
+  }, []);
+
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+    if (next) playNotificationTone('allow', true);
+  };
 
   const fetchAlerts = async () => {
     if (status !== 'online') return;
@@ -168,7 +185,25 @@ export default function Navbar() {
             >
               <div className="flex items-center justify-between pb-2 border-b border-line">
                 <span className="text-ink-1 font-medium">Alerts ({alerts.length})</span>
-                <span className="text-[11px] font-mono text-ink-3">Live</span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => playNotificationTone('ask', true)}
+                    title="Test alert chime"
+                    className="text-[11px] font-mono text-ink-3 hover:text-ink-1 px-1.5 py-0.5 rounded hover:bg-well transition-colors"
+                  >
+                    Test
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleSound}
+                    aria-label={soundOn ? 'Mute notification sound' : 'Unmute notification sound'}
+                    title={soundOn ? 'Sound on' : 'Sound muted'}
+                    className="size-6 rounded hover:bg-well text-ink-2 hover:text-ink-1 flex items-center justify-center transition-colors"
+                  >
+                    {soundOn ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5 text-ink-3" />}
+                  </button>
+                </div>
               </div>
 
               <div className="max-h-64 overflow-y-auto space-y-2">

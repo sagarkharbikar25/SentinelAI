@@ -609,8 +609,8 @@ export default function DashboardPage() {
 
               {/* Textarea stretches to fill dead space */}
               <div className="flex-1 flex flex-col space-y-1.5 min-h-[140px]">
-                <label className="text-[11px] font-mono text-ink-3 uppercase font-medium">
-                  Target Input for Inspection
+                <label className="text-xs text-ink-3 font-medium">
+                  Target input
                 </label>
                 <textarea
                   value={scanInput}
@@ -648,15 +648,15 @@ export default function DashboardPage() {
                   onClick={handleRunAnalysis}
                   disabled={isScanning || !isOnline}
                   title={!isOnline ? 'Daemon offline. Start local service on port 8765 to enable actions.' : undefined}
-                  className="w-full py-3 rounded-pill bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors shadow-xs flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full h-9 rounded-lg bg-cta-bg hover:opacity-90 text-cta-ink font-medium text-xs transition-opacity flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <ActivitySvg className={`size-4 ${isScanning ? 'animate-spin' : ''}`} />
+                  <ActivitySvg className={`size-3.5 ${isScanning ? 'animate-spin' : ''}`} />
                   <span>
                     {!isOnline
-                      ? 'Daemon offline (Evaluation disabled)'
+                      ? 'Daemon offline'
                       : isScanning
-                      ? 'Evaluating target...'
-                      : 'Evaluate Target'}
+                      ? 'Evaluating...'
+                      : 'Evaluate target'}
                   </span>
                 </button>
               </div>

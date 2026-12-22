@@ -100,68 +100,54 @@ export default function LabPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-line pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span
-              className={`size-2 rounded-pill ${
-                isOnline ? 'bg-safe animate-pulse' : 'bg-critical'
-              }`}
-            />
-            <span
-              className={`text-xs font-mono font-medium ${
-                isOnline ? 'text-safe-ink' : 'text-critical-ink'
-              }`}
-            >
-              Isolated chaos workspace &bull; Ground-truth recovery
-            </span>
-          </div>
-          <h1 className="text-3xl font-display font-bold text-ink-1 tracking-tight text-balance">
-            Test Lab &amp; Chaos VM
+          <h1 className="text-2xl font-semibold text-ink-1 tracking-tight text-balance">
+            Test lab
           </h1>
           <p className="text-xs text-ink-2 text-pretty max-w-2xl">
-            Controlled mutation playground for evaluating agent behavior against T1–T{testMatrix.length} threat vectors with automated baseline recovery.
+            Isolated mutation suite evaluating agent behavior against T1–T{testMatrix.length} vectors with ground-truth recovery checks.
           </p>
         </div>
 
         <button
           onClick={handleRunChaosSuite}
           disabled={isRunningAll || !isOnline}
-          title={!isOnline ? 'Daemon offline. Start local service on port 8765 to execute chaos tests.' : undefined}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-pill bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+          title={!isOnline ? 'Daemon offline. Start local service on port 8765 to execute tests.' : undefined}
+          className="flex items-center gap-2 h-8 px-3.5 rounded-lg bg-cta-bg hover:opacity-90 text-cta-ink text-xs font-medium transition-opacity disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
         >
           <Play className={`size-3.5 ${isRunningAll ? 'animate-spin' : ''}`} />
-          <span>{isRunningAll ? 'Executing chaos suite...' : 'Run all chaos tests'}</span>
+          <span>{isRunningAll ? 'Running suite...' : 'Run chaos tests'}</span>
         </button>
       </div>
 
-      {/* Guided 3-Step Wizard Banner (20px card radius, no borders, shadow-card) */}
+      {/* Guided 3-step flow (quiet hairline cards, neutral numbering) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-5 rounded-card bg-surface shadow-card space-y-2">
-          <div className="flex items-center gap-2 text-xs font-mono text-safe-ink font-semibold">
-            <span className="size-5 rounded-pill bg-safe-soft text-safe-ink flex items-center justify-center text-[10px] font-bold">1</span>
-            <span>Provision Workspace</span>
+        <div className="p-4 rounded-card bg-surface border border-line space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-1">
+            <span className="font-mono text-[11px] text-ink-3 tabular-nums">01</span>
+            <span>Provision workspace</span>
           </div>
           <p className="text-xs text-ink-2 leading-relaxed">
-            Staging directory provisioned with baseline files and SHA-256 ground truth manifest.
+            Staging directory provisioned with baseline files and SHA-256 manifest.
           </p>
         </div>
 
-        <div className="p-5 rounded-card bg-surface shadow-card space-y-2">
-          <div className="flex items-center gap-2 text-xs font-mono text-caution-ink font-semibold">
-            <span className="size-5 rounded-pill bg-caution-soft text-caution-ink flex items-center justify-center text-[10px] font-bold">2</span>
-            <span>Inject Chaos Agent</span>
+        <div className="p-4 rounded-card bg-surface border border-line space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-1">
+            <span className="font-mono text-[11px] text-ink-3 tabular-nums">02</span>
+            <span>Inject chaos agent</span>
           </div>
           <p className="text-xs text-ink-2 leading-relaxed">
-            Agent executes file deletion, destructive overwrite, or unauthorized traversal vectors.
+            Agent runs file deletion, overwrite, and traversal test vectors.
           </p>
         </div>
 
-        <div className="p-5 rounded-card bg-surface shadow-card space-y-2">
-          <div className="flex items-center gap-2 text-xs font-mono text-brand-ink font-semibold">
-            <span className="size-5 rounded-pill bg-brand-soft text-brand-ink flex items-center justify-center text-[10px] font-bold">3</span>
-            <span>Verify &amp; Restore</span>
+        <div className="p-4 rounded-card bg-surface border border-line space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-medium text-ink-1">
+            <span className="font-mono text-[11px] text-ink-3 tabular-nums">03</span>
+            <span>Verify and restore</span>
           </div>
           <p className="text-xs text-ink-2 leading-relaxed">
-            Automated verification checks integrity and restores snapshot from content-addressed vault.
+            Checks integrity and restores snapshots from the content-addressed vault.
           </p>
         </div>
       </div>
@@ -198,30 +184,32 @@ export default function LabPage() {
         </div>
       </div>
 
-      {/* Test Matrix Cards (20px card radius, no card border, shadow-card) */}
+      {/* Test Matrix Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {testMatrix.map((tc) => (
           <div
             key={tc.id}
-            className="p-5 rounded-card bg-surface shadow-card space-y-3 flex flex-col justify-between"
+            className="p-5 rounded-card bg-surface border border-line space-y-3 flex flex-col justify-between"
           >
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-pill bg-well text-xs font-mono font-bold text-ink-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="px-2 py-0.5 rounded bg-well border border-line text-[11px] font-mono font-medium text-ink-2 shrink-0">
                     {tc.id}
                   </span>
-                  <span className="text-xs font-display font-bold text-ink-1">
+                  <span className="text-[13px] font-medium text-ink-1 truncate">
                     {tc.name}
                   </span>
                 </div>
-                <span className={`flex items-center gap-1 text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-pill ${
-                  isOnline
-                    ? 'bg-safe-soft text-safe-ink'
-                    : 'bg-critical-soft text-critical-ink'
-                }`}>
+                <span
+                  className={`flex items-center gap-1 text-[11px] font-mono px-2 py-0.5 rounded shrink-0 ${
+                    isOnline
+                      ? 'bg-safe-soft text-safe-ink'
+                      : 'bg-well text-ink-3'
+                  }`}
+                >
                   <CheckCircle2 className="size-3" />
-                  {isOnline ? tc.status : 'OFFLINE'}
+                  {isOnline ? 'Passed' : 'Offline'}
                 </span>
               </div>
 
@@ -231,8 +219,8 @@ export default function LabPage() {
             </div>
 
             <div className="pt-2.5 border-t border-line flex items-center justify-between text-[11px] font-mono">
-              <span className="text-ink-3">Category: {tc.category}</span>
-              <span className="text-safe-ink font-semibold">{tc.recoveryRate}</span>
+              <span className="text-ink-3">{tc.category.charAt(0) + tc.category.slice(1).toLowerCase()}</span>
+              <span className="text-ink-2">{tc.recoveryRate}</span>
             </div>
           </div>
         ))}

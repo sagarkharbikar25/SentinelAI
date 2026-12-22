@@ -4,12 +4,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import PermissionPromptDialog, { PromptAction } from '@/components/PermissionPromptDialog';
 import { getPendingPrompts } from '@/lib/daemon';
 import { useDaemon } from '@/context/DaemonContext';
+import { playNotificationTone } from '@/lib/sound';
 
 export default function GlobalPromptListener() {
   const { status } = useDaemon();
   const isOnline = status === 'online';
   const [activePrompt, setActivePrompt] = useState<PromptAction | null>(null);
   const dismissedPromptsRef = useRef<Set<string>>(new Set());
+  const announcedPromptsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!isOnline) {
@@ -27,6 +29,10 @@ export default function GlobalPromptListener() {
         if (res.prompts && res.prompts.length > 0) {
           const nextPrompt = res.prompts.find((p) => !dismissedPromptsRef.current.has(p.id));
           if (nextPrompt) {
+            if (!announcedPromptsRef.current.has(nextPrompt.id)) {
+              announcedPromptsRef.current.add(nextPrompt.id);
+              playNotificationTone('ask');
+            }
             setActivePrompt((curr) => {
               if (!curr || curr.id !== nextPrompt.id) {
                 return nextPrompt as PromptAction;
@@ -40,11 +46,10 @@ export default function GlobalPromptListener() {
           setActivePrompt(null);
         }
       } catch {
-        // Daemon may be briefly busy or restarting
+        // Daemon briefly busy or restarting
       }
     };
 
-    // Immediate check on mount & fast 1.5s interval for responsive live presentation
     checkPendingPrompts();
     const interval = setInterval(checkPendingPrompts, 1500);
 
@@ -63,8 +68,9 @@ export default function GlobalPromptListener() {
         if (activePrompt) dismissedPromptsRef.current.add(activePrompt.id);
         setActivePrompt(null);
       }}
-      onDecisionApplied={() => {
+      onDecisionApplied={(choice) => {
         if (activePrompt) dismissedPromptsRef.current.add(activePrompt.id);
+        playNotificationTone(choice === 'ALLOW' ? 'allow' : 'block');
         setActivePrompt(null);
       }}
     />
